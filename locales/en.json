@@ -1,0 +1,120 @@
+{
+  "name": "Thinking Levels",
+  "description": "Auto-schedule reasoning effort from tool history and failure signals, with built-in Fast Mode (concise output, parallel tool batching, thinking convergence) and per-model sliders.",
+  "whenToUse": "When the user wants to auto-adjust reasoning effort or thinking levels from tool history, toggle Fast Mode speedup, configure auto/low/high/max rules, inspect traces, or override levels per model.",
+  "panel": {
+    "title": "Thinking Levels"
+  },
+  "tools": {
+    "get_status": {
+      "description": "Read current Thinking Levels settings, per-session tool sampling windows, failure signals, and recent scheduling traces.",
+      "parameters": {
+        "/properties/sessionId": {
+          "title": "Session ID",
+          "description": "Optional: filter sampling state and trace entries to one session."
+        },
+        "/properties/traceLimit": {
+          "title": "Trace limit",
+          "description": "Optional: how many recent trace entries to return (default 20, max 60)."
+        }
+      }
+    },
+    "set_config": {
+      "description": "Update global Thinking Levels policy (default level, downgrade/upgrade switches, payload rewrite, extra simple tools) or set/clear a per-model override.",
+      "parameters": {
+        "/properties/enabled": {
+          "title": "Enabled",
+          "description": "Enable auto-scheduling and publish the Auto route model entry."
+        },
+        "/properties/level": {
+          "title": "Default level",
+          "description": "Default thinking level used when a model has no override."
+        },
+        "/properties/subagentLevel": {
+          "title": "Subagent level",
+          "description": "Default thinking level for subagents; inherit follows the global default."
+        },
+        "/properties/allowDowngrade": {
+          "title": "Allow downgrade",
+          "description": "In auto mode, drop to low when >=75% of recent tool calls are simple and small."
+        },
+        "/properties/allowUpgrade": {
+          "title": "Allow upgrade",
+          "description": "In auto mode, lift to max on huge payloads or repeated failures."
+        },
+        "/properties/payloadRewrite": {
+          "title": "Payload rewrite",
+          "description": "Rewrite reasoning effort fields in the will-model-request payload stage when compatible."
+        },
+        "/properties/fastMode": {
+          "title": "Fast Mode (default)",
+          "description": "Enable Fast Mode by default (concise output + parallel tool batching + tier-aware thinking convergence)."
+        },
+        "/properties/simpleTools": {
+          "title": "Extra simple tools",
+          "description": "Additional tool names treated as cheap and deterministic."
+        },
+        "/properties/simpleToolsRegex": {
+          "title": "Simple tool regexes",
+          "description": "Additional JavaScript regex patterns for simple tools."
+        },
+        "/properties/modelKey": {
+          "title": "Model key",
+          "description": "Model key to override (recommended: providerId/modelId or modelId)."
+        },
+        "/properties/modelLevel": {
+          "title": "Override level",
+          "description": "Used with modelKey; pass null to clear the override."
+        }
+      }
+    },
+    "explain_decision": {
+      "description": "Simulate and explain the auto-scheduling decision and downward effort clamp for a session or sample tool calls.",
+      "parameters": {
+        "/properties/sessionId": {
+          "title": "Session ID",
+          "description": "Optional: use the live tool samples and failure signals of this session."
+        },
+        "/properties/model": {
+          "title": "Model ID",
+          "description": "Optional: model id for capability guard and downward clamping."
+        },
+        "/properties/providerId": {
+          "title": "Provider ID",
+          "description": "Optional: disambiguate duplicate model ids."
+        },
+        "/properties/requested": {
+          "title": "Requested level",
+          "description": "Optional: defaults to the model override or global default level."
+        },
+        "/properties/calls": {
+          "title": "Simulated calls",
+          "description": "Optional: list of tool call samples to test."
+        },
+        "/properties/repeatFailures": {
+          "title": "Repeat failures",
+          "description": "Optional: distinct (name+args) groups that failed 2+ times."
+        },
+        "/properties/turnErrored": {
+          "title": "Turn errored",
+          "description": "Optional: whether the previous turn ended with an error."
+        }
+      }
+    },
+    "list_models": {
+      "description": "List available host Agent models, their advertised effort levels, family hints, and current overrides.",
+      "parameters": {
+        "/properties/includeHidden": {
+          "title": "Include hidden",
+          "description": "Optional: include models hidden in the model picker (default false)."
+        }
+      }
+    },
+    "ui_get_fast_state": {
+      "description": "App-only popover tool: read current task Fast Mode and thinking level state."
+    },
+    "ui_update_fast_state": {
+      "description": "App-only popover tool: update current task Fast Mode or global thinking level and sync the lightning button."
+    }
+  }
+}

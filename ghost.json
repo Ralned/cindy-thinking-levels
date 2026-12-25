@@ -1,0 +1,267 @@
+{
+  "schemaVersion": 3,
+  "id": "thinking-levels",
+  "name": "思考档位",
+  "icon": "assets/icon.png",
+  "description": "按工具调用历史与失败信号自动调度思考档位，内置 Fast Mode 提速（精简输出、批量并行工具调用、思考收敛）及逐模型滑块。",
+  "whenToUse": "用户想按工具历史自动调节推理强度或思考档位、开启 Fast Mode 提速、配置 auto/low/high/max 调度规则、查看调度轨迹或设置逐模型思考档位时",
+  "readme": {
+    "en": "intro/en.md",
+    "zh-CN": "intro/zh-CN.md"
+  },
+  "locales": {
+    "en": "locales/en.json",
+    "zh-CN": "locales/zh-CN.json"
+  },
+  "version": "1.2.3",
+  "releaseNotes": "放大状态栏按钮（14px）与弹层/工作台字号，修复设置页并发保存可能覆盖会话配置与状态栏标签实时更新问题，完善 Fast Mode 开关与暂停态展示。",
+  "minCindyVersion": "0.1.206",
+  "entry": "main.js",
+  "launch": "resident",
+  "command": "thinking",
+  "models": {
+    "types": ["route"]
+  },
+  "subscribe": {
+    "topics": ["tool-execution", "turn"],
+    "hooks": ["will-start-task", "will-start-turn", "will-model-request", "will-compose-context"]
+  },
+  "panel": {
+    "title": "思考档位",
+    "html": "panel.html",
+    "position": "tab"
+  },
+  "settingsHtml": "settings.html",
+  "mcpApps": {
+    "ui": {
+      "resources": [
+        {
+          "uri": "ui://thinking-levels/fast-popover",
+          "file": "ui/fast-popover.html",
+          "prefersBorder": false,
+          "csp": {
+            "connectDomains": [],
+            "resourceDomains": []
+          }
+        }
+      ],
+      "tools": {
+        "ui_get_fast_state": { "visibility": ["app"] },
+        "ui_update_fast_state": { "visibility": ["app"] }
+      }
+    },
+    "host": {
+      "views": [
+        {
+          "id": "fast-popover",
+          "title": "Fast Mode & Auto",
+          "resourceUri": "ui://thinking-levels/fast-popover",
+          "scope": "task"
+        }
+      ],
+      "contributions": [
+        {
+          "id": "fast-mode-popover",
+          "title": "思考档位📎",
+          "position": "statusbar",
+          "kind": "button",
+          "fontSize": 14,
+          "view": "fast-popover",
+          "presentation": "popover"
+        }
+      ]
+    }
+  },
+  "tools": [
+    {
+      "name": "get_status",
+      "description": "读取思考档位插件的当前配置、各会话工具采样窗口、失败信号及最近调度轨迹。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "title": "会话 ID",
+            "description": "可选：只查看指定会话的采样状态与调度轨迹。"
+          },
+          "traceLimit": {
+            "type": "integer",
+            "title": "轨迹条数",
+            "description": "可选：返回最近多少条调度记录，默认 20，最多 60。",
+            "minimum": 1,
+            "maximum": 60
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_config",
+      "description": "更新思考档位全局策略（默认档位、升降档开关、payload 重写、自定义简单工具）或设置/清除某个模型的单独覆盖。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "启用",
+            "description": "是否启用自动调度与发布 Auto 模型入口。"
+          },
+          "level": {
+            "type": "string",
+            "enum": ["auto", "off", "on", "minimal", "low", "medium", "high", "xhigh", "max"],
+            "title": "默认档位",
+            "description": "未单独覆盖模型时使用的默认思考档位。"
+          },
+          "subagentLevel": {
+            "type": "string",
+            "enum": ["inherit", "auto", "off", "on", "minimal", "low", "medium", "high", "xhigh", "max"],
+            "title": "子代理档位",
+            "description": "子代理或子任务的默认档位；inherit 表示继承全局。"
+          },
+          "allowDowngrade": {
+            "type": "boolean",
+            "title": "允许降档",
+            "description": "auto 调度时，简单工具占比达到 75% 且参数较小时是否允许降到 low。"
+          },
+          "allowUpgrade": {
+            "type": "boolean",
+            "title": "允许升档",
+            "description": "auto 调度时，超大载荷或重复失败时是否允许升到 max。"
+          },
+          "payloadRewrite": {
+            "type": "boolean",
+            "title": "请求正文重写",
+            "description": "是否在 will-model-request 的 payload 阶段兼容改写推理强度字段。"
+          },
+          "fastMode": {
+            "type": "boolean",
+            "title": "Fast Mode（默认）",
+            "description": "是否默认开启 Fast Mode 提速（精简输出 + 批量并行工具调用 + 按档位思考收敛提示）。"
+          },
+          "simpleTools": {
+            "type": "array",
+            "items": { "type": "string" },
+            "title": "额外简单工具",
+            "description": "附加的简单工具名列表（如 ops_grep、custom_read）。"
+          },
+          "simpleToolsRegex": {
+            "type": "array",
+            "items": { "type": "string" },
+            "title": "简单工具正则",
+            "description": "附加的 JavaScript 正则表达式字符串列表。"
+          },
+          "modelKey": {
+            "type": "string",
+            "title": "模型键",
+            "description": "要覆盖的模型键（推荐 providerId/modelId 或 modelId）。"
+          },
+          "modelLevel": {
+            "type": ["string", "null"],
+            "enum": ["auto", "off", "on", "minimal", "low", "medium", "high", "xhigh", "max", null],
+            "title": "模型覆盖档位",
+            "description": "配合 modelKey 使用；传 null 表示清除该模型的覆盖。"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "explain_decision",
+      "description": "模拟并解释当前会话或指定工具调用样本在给定模型下的思考档位调度结果与向下夹过程。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "title": "会话 ID",
+            "description": "可选：使用指定会话的真实工具采样与失败信号。"
+          },
+          "model": {
+            "type": "string",
+            "title": "模型 ID",
+            "description": "可选：用于能力守卫与向下夹检查的模型 id。"
+          },
+          "providerId": {
+            "type": "string",
+            "title": "供应商 ID",
+            "description": "可选：区分同名模型。"
+          },
+          "requested": {
+            "type": "string",
+            "enum": ["auto", "off", "on", "minimal", "low", "medium", "high", "xhigh", "max"],
+            "title": "请求档位",
+            "description": "可选：默认读取该模型覆盖或全局默认档位。"
+          },
+          "calls": {
+            "type": "array",
+            "title": "模拟工具样本",
+            "description": "可选：用于模拟测试的工具调用列表。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": { "type": "string" },
+                "argsSize": { "type": "number" }
+              },
+              "required": ["name"]
+            }
+          },
+          "repeatFailures": {
+            "type": "integer",
+            "title": "重复失败组数",
+            "description": "可选：模拟同参数重复失败次数达到 2 次以上的组数。",
+            "minimum": 0
+          },
+          "turnErrored": {
+            "type": "boolean",
+            "title": "上轮是否报错",
+            "description": "可选：模拟上一轮是否以 error 结束。"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_models",
+      "description": "列出宿主当前可用 Agent 模型及其广告的推理强度档位、模型家族参考信息与本插件的覆盖策略。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "includeHidden": {
+            "type": "boolean",
+            "title": "包含隐藏模型",
+            "description": "可选：是否包含当前选择器中隐藏的模型，默认 false。"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ui_get_fast_state",
+      "description": "仅供 ⚡ 快捷弹层页面调用：读取当前任务的 Fast Mode 与思考档位状态。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "sessionId": { "type": "string", "title": "会话 ID" }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ui_update_fast_state",
+      "description": "仅供 ⚡ 快捷弹层页面调用：更新当前任务 Fast Mode 或全局思考档位并同步按钮显示。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "sessionId": { "type": "string", "title": "会话 ID" },
+          "fastMode": { "type": "boolean", "title": "Fast Mode" },
+          "level": {
+            "type": "string",
+            "enum": ["auto", "off", "on", "minimal", "low", "medium", "high", "xhigh", "max"],
+            "title": "思考档位"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  ]
+}
