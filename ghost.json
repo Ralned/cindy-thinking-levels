@@ -13,8 +13,8 @@
     "en": "locales/en.json",
     "zh-CN": "locales/zh-CN.json"
   },
-  "version": "1.2.3",
-  "releaseNotes": "放大状态栏按钮（14px）与弹层/工作台字号，修复设置页并发保存可能覆盖会话配置与状态栏标签实时更新问题，完善 Fast Mode 开关与暂停态展示。",
+  "version": "1.0.0",
+  "releaseNotes": "首个正式版本 1.0.0：支持基于工具历史与失败信号的 Auto 思考档位调度、Fast Mode 动态提速、状态栏快捷弹层（14px 按钮 + Lucide zap 矢量闪电 + 5 档滑块）及逐模型工作台。",
   "minCindyVersion": "0.1.206",
   "entry": "main.js",
   "launch": "resident",
