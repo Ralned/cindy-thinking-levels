@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>⚡ Fast Mode & Auto</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --tl-bg: var(--color-background-primary, #ffffff);
+      --tl-soft: var(--color-background-secondary, rgba(128, 128, 128, 0.08));
+      --tl-text: var(--color-text-primary, #18181b);
+      --tl-muted: var(--color-text-secondary, #6b7280);
+      --tl-border: var(--color-border-primary, rgba(128, 128, 128, 0.24));
+      --tl-accent: var(--color-accent-primary, #2563eb);
+      --tl-accent-soft: rgba(37, 99, 235, 0.12);
+      --tl-fast: #d97706;
+      --tl-fast-soft: rgba(217, 119, 6, 0.14);
+      --tl-ok: #16a34a;
+      --tl-err: #dc2626;
+      --tl-thumb: #ffffff;
+    }
+
+    :root[data-theme="dark"] {
+      --tl-bg: var(--color-background-primary, #1e1e22);
+      --tl-soft: var(--color-background-secondary, rgba(255, 255, 255, 0.07));
+      --tl-text: var(--color-text-primary, #f4f4f5);
+      --tl-muted: var(--color-text-secondary, #a1a1aa);
+      --tl-border: var(--color-border-primary, rgba(255, 255, 255, 0.15));
+      --tl-accent: var(--color-accent-primary, #60a5fa);
+      --tl-accent-soft: rgba(96, 165, 250, 0.18);
+      --tl-fast: #fbbf24;
+      --tl-fast-soft: rgba(251, 191, 36, 0.16);
+      --tl-thumb: #27272a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 13px 14px 14px;
+      width: 100%;
+      min-width: 284px;
+      font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--tl-text);
+      background: var(--tl-bg);
+    }
+
+    .pop {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .row-tight {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--tl-border);
+      opacity: 0.65;
+    }
+
+    .label-strong {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .muted {
+      font-size: 12px;
+      color: var(--tl-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 500;
+      border: 1px solid var(--tl-border);
+      background: var(--tl-soft);
+      color: var(--tl-muted);
+      white-space: nowrap;
+    }
+
+    .zap-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--tl-border);
+      background: var(--tl-soft);
+      color: var(--tl-text);
+      flex-shrink: 0;
+      transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+
+    .zap-wrap.is-on {
+      background: var(--tl-fast);
+      border-color: var(--tl-fast);
+      color: #ffffff;
+    }
+
+    .zap-icon {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      transition: fill 140ms ease, stroke 140ms ease;
+    }
+
+    .zap-icon.is-on {
+      fill: currentColor;
+    }
+
+    .zap-icon:not(.is-on) {
+      fill: none;
+    }
+
+    .badge-fast {
+      border-color: var(--tl-fast);
+      background: var(--tl-fast-soft);
+      color: var(--tl-fast);
+    }
+
+    .badge-accent {
+      border-color: var(--tl-accent);
+      background: var(--tl-accent-soft);
+      color: var(--tl-accent);
+    }
+
+    /* Toggle switch */
+    .switch {
+      position: relative;
+      display: inline-flex;
+      width: 38px;
+      height: 22px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .switch-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: var(--tl-border);
+      transition: background 140ms ease;
+    }
+
+    .switch-thumb {
+      position: absolute;
+      left: 2px;
+      top: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      transition: transform 140ms ease;
+    }
+
+    .switch input:checked + .switch-track {
+      background: var(--tl-fast);
+    }
+
+    .switch input:checked + .switch-track .switch-thumb {
+      transform: translateX(16px);
+    }
+
+    .switch input:disabled + .switch-track {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Compact 5-stop slider */
+    .slider-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .slider-track {
+      position: relative;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid var(--tl-border);
+      background: var(--tl-soft);
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      user-select: none;
+      touch-action: none;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .slider-track:focus-visible {
+      box-shadow: 0 0 0 2px var(--tl-accent-soft);
+      border-color: var(--tl-accent);
+    }
+
+    .slider-rail {
+      position: relative;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--tl-border);
+    }
+
+    .slider-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      border-radius: 999px;
+      background: var(--tl-accent);
+      transition: width 120ms ease;
+    }
+
+    .slider-track.is-dragging .slider-fill,
+    .slider-track.is-dragging .slider-thumb {
+      transition: none;
+    }
+
+    .slider-tick {
+      position: absolute;
+      top: 50%;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--tl-muted);
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .slider-thumb {
+      position: absolute;
+      top: 50%;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--tl-thumb);
+      border: 2px solid var(--tl-accent);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.24);
+      transition: left 120ms ease;
+      pointer-events: none;
+    }
+
+    .slider-labels {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 2px;
+    }
+
+    .stop-btn {
+      border: none;
+      background: transparent;
+      padding: 3px 2px;
+      font: inherit;
+      font-size: 12.5px;
+      border-radius: 5px;
+      cursor: pointer;
+      color: var(--tl-muted);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .stop-btn:hover:not(:disabled) {
+      color: var(--tl-text);
+      background: var(--tl-soft);
+    }
+
+    .stop-btn.is-active {
+      color: var(--tl-accent);
+      font-weight: 600;
+    }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .status {
+      font-size: 12px;
+      color: var(--tl-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .status.is-ok { color: var(--tl-ok); }
+    .status.is-err { color: var(--tl-err); }
+
+    .btn {
+      border: 1px solid var(--tl-border);
+      background: var(--tl-soft);
+      color: var(--tl-text);
+      font: inherit;
+      font-size: 12.5px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .pop.is-paused {
+      opacity: 0.72;
+    }
+
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="loading" class="muted">加载中…</div>
+  <div id="errorBox" class="row" hidden>
+    <span id="errorText" class="status is-err"></span>
+    <button id="retryBtn" class="btn" type="button">重试</button>
+  </div>
+
+  <div id="main" class="pop" hidden>
+    <div>
+      <div class="row">
+        <div class="row-tight">
+          <span id="zapWrap" class="zap-wrap">
+            <svg id="zapIcon" class="zap-icon" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />
+            </svg>
+          </span>
+          <span class="label-strong">Fast Mode</span>
+          <span id="fastBadge" class="badge">关</span>
+        </div>
+        <label class="switch">
+          <input id="fastToggle" type="checkbox" />
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </label>
+      </div>
+      <div id="fastHint" class="muted" style="margin-top:3px">精简输出 · 批量并行 · 思考收敛</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="slider-wrap">
+      <div class="row">
+        <span id="tierLabel" class="label-strong">思考档位</span>
+        <span id="tierBadge" class="badge badge-accent">Auto</span>
+      </div>
+      <div id="sliderTrack" class="slider-track" role="slider" tabindex="0"
+        aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
+        <div class="slider-rail">
+          <div id="sliderFill" class="slider-fill" style="width:0%"></div>
+          <div id="sliderTicks"></div>
+          <div id="sliderThumb" class="slider-thumb" style="left:0%"></div>
+        </div>
+      </div>
+      <div id="sliderLabels" class="slider-labels"></div>
+    </div>
+
+    <div class="footer">
+      <span id="statusText" class="status"></span>
+      <span id="scopeHint" class="muted"></span>
+    </div>
+  </div>
+
+  <script type="module">
+    import { App } from '@modelcontextprotocol/ext-apps';
+
+    const STOPS = ['auto', 'low', 'medium', 'high', 'max'];
+    const NEAREST_MAP = {
+      auto: 'auto',
+      off: 'low',
+      on: 'high',
+      minimal: 'low',
+      low: 'low',
+      medium: 'medium',
+      high: 'high',
+      xhigh: 'max',
+      max: 'max',
+    };
+    const COPY = {
+      'zh-CN': {
+        loading: '加载中…',
+        retry: '重试',
+        on: '开',
+        off: '关',
+        paused: '已暂停',
+        fastHint: '精简输出 · 批量并行 · 思考收敛',
+        tierLabel: '思考档位',
+        saved: '已保存',
+        saveErr: '保存失败',
+        loadErr: '读取失败',
+        connectErr: '连接失败',
+        scopeTask: '本任务生效',
+        scopeGlobal: '全局生效',
+        labels: { auto: 'Auto', off: 'Off', on: 'On', minimal: '极低', low: '低', medium: '中', high: '高', xhigh: '特高', max: '最大' },
+      },
+      en: {
+        loading: 'Loading...',
+        retry: 'Retry',
+        on: 'On',
+        off: 'Off',
+        paused: 'Paused',
+        fastHint: 'Concise · Parallel · Converged',
+        tierLabel: 'Thinking Level',
+        saved: 'Saved',
+        saveErr: 'Save failed',
+        loadErr: 'Load failed',
+        connectErr: 'Connect failed',
+        scopeTask: 'This task',
+        scopeGlobal: 'Global',
+        labels: { auto: 'Auto', off: 'Off', on: 'On', minimal: 'Min', low: 'Low', medium: 'Med', high: 'High', xhigh: 'XHi', max: 'Max' },
+      },
+    };
+
+    const CALL_OPTS = { timeout: 10_000, maxTotalTimeout: 10_000 };
+    const app = new App({ name: 'Fast Mode & Auto', version: '1.2.3' }, {}, { autoResize: true });
+    const $ = (id) => document.getElementById(id);
+
+    const state = {
+      locale: 'zh-CN',
+      windowVisible: true,
+      connected: false,
+      saving: false,
+      dragging: false,
+      dragIdx: null,
+      data: null,
+      status: '',
+      statusTone: '',
+    };
+
+    const lang = () => (String(state.locale || '').toLowerCase().startsWith('en') ? 'en' : 'zh-CN');
+    const t = () => COPY[lang()];
+
+    function parsePayload(res) {
+      if (!res || res.isError) return null;
+      if (res.structuredContent && typeof res.structuredContent === 'object') return res.structuredContent;
+      const b = Array.isArray(res.content) ? res.content.find((x) => x && x.type === 'text' && typeof x.text === 'string') : null;
+      if (!b) return null;
+      try { return JSON.parse(b.text); } catch { return null; }
+    }
+
+    function applyContext() {
+      const hc = app.getHostContext() || {};
+      if (hc.theme === 'dark' || hc.theme === 'light') {
+        document.documentElement.dataset.theme = hc.theme;
+        document.documentElement.style.colorScheme = hc.theme;
+      }
+      const vars = hc.styles?.variables;
+      if (vars && typeof vars === 'object') {
+        for (const [k, v] of Object.entries(vars)) {
+          if (typeof v === 'string') document.documentElement.style.setProperty(k, v);
+        }
+      }
+      if (hc.locale) state.locale = hc.locale;
+      else if (state.data?.hostLocale) state.locale = state.data.hostLocale;
+      document.documentElement.lang = lang();
+      state.windowVisible = hc.cindy?.window?.visible !== false;
+    }
+
+    function sessionId() {
+      return app.getHostContext()?.cindy?.source?.sessionId || undefined;
+    }
+
+    function buildStops() {
+      const ticks = $('sliderTicks');
+      const labels = $('sliderLabels');
+      ticks.innerHTML = '';
+      labels.innerHTML = '';
+      STOPS.forEach((lvl, idx) => {
+        const pct = (idx / (STOPS.length - 1)) * 100;
+        const tick = document.createElement('span');
+        tick.className = 'slider-tick';
+        tick.style.left = `${pct}%`;
+        ticks.appendChild(tick);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'stop-btn';
+        btn.dataset.level = lvl;
+        btn.textContent = t().labels[lvl];
+        btn.addEventListener('click', () => {
+          if (!state.saving && state.data) void savePatch({ level: lvl });
+        });
+        labels.appendChild(btn);
+      });
+    }
+
+    function render() {
+      const c = t();
+      $('loading').textContent = c.loading;
+      $('retryBtn').textContent = c.retry;
+      if (!state.data) return;
+
+      $('loading').hidden = true;
+      $('errorBox').hidden = true;
+      $('main').hidden = false;
+
+      const d = state.data;
+      const pluginOn = d.enabled !== false;
+      $('main').classList.toggle('is-paused', !pluginOn);
+      const fastOn = Boolean(d.fastMode);
+      const zapWrap = $('zapWrap');
+      if (zapWrap) zapWrap.classList.toggle('is-on', pluginOn && fastOn);
+      const zap = $('zapIcon');
+      if (zap) {
+        zap.classList.toggle('is-on', pluginOn && fastOn);
+        zap.setAttribute('fill', pluginOn && fastOn ? 'currentColor' : 'none');
+        zap.setAttribute('stroke-width', pluginOn && fastOn ? '1.6' : '2.2');
+      }
+      $('fastToggle').checked = fastOn;
+      $('fastToggle').disabled = state.saving || !pluginOn;
+      $('fastBadge').textContent = !pluginOn ? c.paused : (fastOn ? c.on : c.off);
+      $('fastBadge').className = 'badge' + (pluginOn && fastOn ? ' badge-fast' : '');
+      $('fastHint').textContent = c.fastHint;
+      $('tierLabel').textContent = c.tierLabel;
+
+      const rawLvl = d.level || 'auto';
+      const mappedLvl = NEAREST_MAP[rawLvl] || 'auto';
+      const idx = state.dragging && state.dragIdx !== null
+        ? state.dragIdx
+        : Math.max(0, STOPS.indexOf(mappedLvl));
+      const shownLvl = state.dragging && state.dragIdx !== null ? STOPS[state.dragIdx] : rawLvl;
+      const pct = (idx / (STOPS.length - 1)) * 100;
+
+      const track = $('sliderTrack');
+      track.classList.toggle('is-dragging', state.dragging);
+      track.setAttribute('aria-valuenow', String(idx));
+      $('sliderFill').style.width = `${pct}%`;
+      $('sliderThumb').style.left = `${pct}%`;
+
+      $('tierBadge').textContent = rawLvl === 'auto' && d.effective && !state.dragging
+        ? `Auto → ${c.labels[d.effective] || d.effective}`
+        : (c.labels[shownLvl] || shownLvl);
+
+      $('sliderLabels').querySelectorAll('.stop-btn').forEach((btn) => {
+        btn.textContent = c.labels[btn.dataset.level];
+        btn.classList.toggle('is-active', btn.dataset.level === (state.dragging ? STOPS[idx] : mappedLvl));
+        btn.disabled = state.saving;
+      });
+
+      const stEl = $('statusText');
+      stEl.textContent = state.status;
+      stEl.className = 'status' + (state.statusTone ? ` is-${state.statusTone}` : '');
+      $('scopeHint').textContent = sessionId() ? c.scopeTask : c.scopeGlobal;
+    }
+
+    function showError(msg) {
+      $('loading').hidden = true;
+      $('main').hidden = true;
+      $('errorBox').hidden = false;
+      $('errorText').textContent = msg;
+      $('retryBtn').textContent = t().retry;
+    }
+
+    async function load() {
+      if (!state.connected || !state.windowVisible) return;
+      const sid = sessionId();
+      try {
+        const res = await app.callServerTool({
+          name: 'ui_get_fast_state',
+          arguments: sid ? { sessionId: sid } : {},
+        }, CALL_OPTS);
+        const payload = parsePayload(res);
+        if (!payload || !payload.ok) throw new Error('bad');
+        state.data = payload;
+        if (!app.getHostContext()?.locale && payload.hostLocale) state.locale = payload.hostLocale;
+        render();
+      } catch {
+        if (!state.data) showError(t().loadErr);
+        else { state.status = t().loadErr; state.statusTone = 'err'; render(); }
+      }
+    }
+
+    let statusTimer = null;
+    function flashStatus(msg, tone) {
+      if (statusTimer) { clearTimeout(statusTimer); statusTimer = null; }
+      state.status = msg || '';
+      state.statusTone = tone || '';
+      if (tone === 'ok' && msg) {
+        statusTimer = setTimeout(() => {
+          if (state.status === msg) { state.status = ''; state.statusTone = ''; render(); }
+        }, 2200);
+      }
+    }
+
+    async function savePatch(patch) {
+      if (!state.connected || state.saving || !state.windowVisible) return;
+      const sid = sessionId();
+      state.saving = true;
+      render();
+      try {
+        const res = await app.callServerTool({
+          name: 'ui_update_fast_state',
+          arguments: { ...(sid ? { sessionId: sid } : {}), ...patch },
+        }, CALL_OPTS);
+        const payload = parsePayload(res);
+        if (!payload || !payload.ok) throw new Error('bad');
+        state.data = payload;
+        flashStatus(t().saved, 'ok');
+      } catch {
+        flashStatus(t().saveErr, 'err');
+      } finally {
+        state.saving = false;
+        render();
+      }
+    }
+
+    function idxFromX(clientX) {
+      const rect = $('sliderTrack').querySelector('.slider-rail').getBoundingClientRect();
+      const r = rect.width > 0 ? Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) : 0;
+      return Math.round(r * (STOPS.length - 1));
+    }
+
+    const track = $('sliderTrack');
+    track.addEventListener('pointerdown', (e) => {
+      if (state.saving || !state.data) return;
+      e.preventDefault();
+      track.setPointerCapture(e.pointerId);
+      state.dragging = true;
+      state.dragIdx = idxFromX(e.clientX);
+      render();
+    });
+    track.addEventListener('pointermove', (e) => {
+      if (!state.dragging) return;
+      const next = idxFromX(e.clientX);
+      if (next !== state.dragIdx) { state.dragIdx = next; render(); }
+    });
+    const endDrag = (commit, e) => {
+      if (!state.dragging) return;
+      const i = state.dragIdx;
+      state.dragging = false;
+      state.dragIdx = null;
+      if (e && e.pointerId !== undefined) {
+        try { track.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
+      }
+      if (commit && i !== null) void savePatch({ level: STOPS[i] });
+      else render();
+    };
+    track.addEventListener('pointerup', (e) => endDrag(true, e));
+    track.addEventListener('pointercancel', (e) => endDrag(false, e));
+    track.addEventListener('keydown', (e) => {
+      if (state.saving || !state.data) return;
+      const cur = Math.max(0, STOPS.indexOf(NEAREST_MAP[state.data.level] || 'auto'));
+      let next = cur;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') next = Math.min(STOPS.length - 1, cur + 1);
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') next = Math.max(0, cur - 1);
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = STOPS.length - 1;
+      else return;
+      e.preventDefault();
+      if (next !== cur) void savePatch({ level: STOPS[next] });
+    });
+
+    $('fastToggle').addEventListener('change', (e) => void savePatch({ fastMode: Boolean(e.target.checked) }));
+    $('retryBtn').addEventListener('click', () => {
+      $('errorBox').hidden = true;
+      $('loading').hidden = false;
+      void load();
+    });
+
+    app.onhostcontextchanged = () => {
+      const prevVis = state.windowVisible;
+      applyContext();
+      render();
+      if (!prevVis && state.windowVisible && state.connected) void load();
+    };
+    app.onteardown = async () => ({});
+
+    buildStops();
+    try {
+      await app.connect(undefined, CALL_OPTS);
+      state.connected = true;
+      applyContext();
+      buildStops();
+      await load();
+    } catch {
+      showError(t().connectErr);
+    }
+  </script>
+</body>
+</html>

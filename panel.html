@@ -1,0 +1,124 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Thinking Levels</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="panel-body">
+  <div class="tl-stack">
+    <div class="tl-row">
+      <div>
+        <h1 id="page-title" class="tl-title"></h1>
+        <div id="page-subtitle" class="tl-muted"></div>
+      </div>
+      <div class="tl-row-tight">
+        <span id="status-badge" class="tl-badge"></span>
+        <span id="summary-badges" class="tl-row-tight"></span>
+        <button id="btn-refresh" type="button" class="tl-btn"></button>
+      </div>
+    </div>
+
+    <div class="tl-card">
+      <div class="tl-stack" style="gap:8px">
+        <div id="global-slider"></div>
+        <div class="tl-row-tight" style="gap:14px">
+          <label class="tl-toggle-label">
+            <input id="p-downgrade" type="checkbox">
+            <span id="lbl-p-downgrade"></span>
+          </label>
+          <label class="tl-toggle-label">
+            <input id="p-upgrade" type="checkbox">
+            <span id="lbl-p-upgrade"></span>
+          </label>
+          <label class="tl-toggle-label">
+            <input id="p-payload" type="checkbox">
+            <span id="lbl-p-payload"></span>
+          </label>
+          <label class="tl-toggle-label">
+            <input id="p-fast-mode" type="checkbox">
+            <span id="lbl-p-fast-mode"></span>
+          </label>
+        </div>
+        <div id="panel-status" class="tl-status-line"></div>
+      </div>
+    </div>
+
+    <div class="tl-tabs">
+      <button type="button" class="tl-tab is-active" data-tab="models" id="tab-models"></button>
+      <button type="button" class="tl-tab" data-tab="sessions" id="tab-sessions"></button>
+      <button type="button" class="tl-tab" data-tab="trace" id="tab-trace"></button>
+      <button type="button" class="tl-tab" data-tab="sim" id="tab-sim"></button>
+    </div>
+
+    <section id="view-models" class="tl-card">
+      <div class="tl-stack" style="gap:10px">
+        <div class="tl-row">
+          <input id="model-search" type="text" class="tl-input" style="max-width:320px">
+          <label class="tl-toggle-label">
+            <input id="show-hidden" type="checkbox">
+            <span id="lbl-show-hidden"></span>
+          </label>
+        </div>
+        <div id="model-list" class="tl-model-list"></div>
+      </div>
+    </section>
+
+    <section id="view-sessions" class="tl-card tl-hidden">
+      <div class="tl-stack" style="gap:10px">
+        <div class="tl-row">
+          <span class="tl-section-title" id="sessions-title"></span>
+          <button id="btn-reset-sessions" type="button" class="tl-btn"></button>
+        </div>
+        <div id="sessions-list" class="tl-stack" style="gap:8px"></div>
+      </div>
+    </section>
+
+    <section id="view-trace" class="tl-card tl-hidden">
+      <div class="tl-stack" style="gap:10px">
+        <div class="tl-row">
+          <span class="tl-section-title" id="trace-title"></span>
+          <button id="btn-clear-trace" type="button" class="tl-btn"></button>
+        </div>
+        <div id="trace-container"></div>
+      </div>
+    </section>
+
+    <section id="view-sim" class="tl-card tl-hidden">
+      <div class="tl-stack" style="gap:10px">
+        <div class="tl-grid-2">
+          <div class="tl-field">
+            <label for="sim-model" id="lbl-sim-model"></label>
+            <select id="sim-model" class="tl-select"></select>
+          </div>
+          <div class="tl-field">
+            <label for="sim-level" id="lbl-sim-level"></label>
+            <select id="sim-level" class="tl-select"></select>
+          </div>
+        </div>
+        <div class="tl-field">
+          <label for="sim-calls" id="lbl-sim-calls"></label>
+          <textarea id="sim-calls" class="tl-textarea" style="min-height:86px">read_file 120
+grep 80
+bash 140
+list_dir 60</textarea>
+        </div>
+        <div class="tl-row-tight" style="gap:16px">
+          <div class="tl-row-tight">
+            <label for="sim-failures" class="tl-muted" id="lbl-sim-failures"></label>
+            <input id="sim-failures" type="number" min="0" max="10" value="0" class="tl-input" style="width:68px">
+          </div>
+          <label class="tl-toggle-label">
+            <input id="sim-errored" type="checkbox">
+            <span id="lbl-sim-errored"></span>
+          </label>
+          <button id="btn-sim-run" type="button" class="tl-btn tl-btn-primary"></button>
+        </div>
+        <div id="sim-output" class="tl-card-flat tl-hidden"></div>
+      </div>
+    </section>
+  </div>
+  <script src="/shared-ui.js"></script>
+  <script src="/panel.js"></script>
+</body>
+</html>
