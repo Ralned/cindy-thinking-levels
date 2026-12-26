@@ -4,6 +4,22 @@
 
 零外部 API Key、零网络与文件权限，基于本地确定性规则自动调度模型推理强度（思考档位），内置 **Fast Mode** 动态提速与输入框状态栏快捷滑块。
 
+## 界面截图 / Screenshots
+
+> 以下截图由本插件真实前端页面配合脱敏示例数据渲染。
+
+### 状态栏快捷弹层（Fast Mode & 5 档滑块）
+![Fast Mode 快捷弹层](screenshots/fast-popover.png)
+
+### 逐模型思考档位滑块
+![逐模型滑块](screenshots/panel-models.png)
+
+### 调度轨迹
+![调度轨迹](screenshots/panel-trace.png)
+
+### 插件设置页
+![插件设置页](screenshots/settings.png)
+
 ## 功能特性
 
 - **Auto 自动调度思考档位**
